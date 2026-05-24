@@ -1,0 +1,982 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculadora avançada de precificação, margem de lucro e ROAS Alvo para Dropshipping e E-commerce.">
+    <title>Calculadora PRO - Camillo Store</title>
+    
+    <!-- Carregando Fonte Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Carregando Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] },
+                    colors: {
+                        primary: { 50: '#eff6ff', 100: '#dbeafe', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8', 900: '#1e3a8a' }
+                    }
+                }
+            }
+        }
+    </script>
+    
+    <style>
+        /* Correção técnica do input range */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 20px;
+            background: transparent;
+            outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            margin-top: -6px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:active {
+            transform: scale(1.2);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+        /* Suporte Gecko (Firefox) */
+        input[type=range]::-moz-range-thumb {
+            height: 16px;
+            width: 16px;
+            border-radius: 50%;
+            background: #2563eb;
+            cursor: pointer;
+            border: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-moz-range-thumb:active {
+            transform: scale(1.2);
+        }
+        input[type=range]::-moz-range-track {
+            width: 100%;
+            height: 4px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 2px;
+        }
+        
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; margin: 0; 
+        }
+        input[type=number] { -moz-appearance: textfield; }
+
+        @keyframes slideUp {
+            from { transform: translateY(100%); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .toast-enter { animation: slideUp 0.3s ease-out forwards; }
+        
+        /* Proteção Anti-Cópia (Bloqueia seleção de texto) */
+        .escudo-protecao {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+        }
+        /* Permite que o usuário digite e selecione texto DENTRO das caixas de input */
+        input, textarea {
+            -webkit-user-select: auto;
+            -moz-user-select: auto;
+            -ms-user-select: auto;
+            user-select: auto;
+        }
+    </style>
+</head>
+
+<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col items-center py-8 px-4 sm:px-6 lg:px-8 escudo-protecao">
+
+    <main class="w-full max-w-6xl">
+        <!-- Cabeçalho -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl md:text-4xl font-extrabold text-slate-900 tracking-tight mb-2">
+                🧮 Calculadora de Escala <span class="text-primary-600">PRO</span>
+            </h1>
+            <p class="text-slate-500 max-w-2xl mx-auto text-base">
+                Planeje suas taxas perfeitamente e descubra seu Lucro Real, ROAS Alvo e o CPA Máximo para escalar sem perder dinheiro.
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+            
+            <!-- Painel 1: Tráfego e Produto -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2 border-b pb-3">
+                    🚀 Produto e Tráfego
+                </h2>
+                
+                <div class="space-y-4">
+                    <div>
+                        <label class="block text-sm font-semibold text-slate-700 mb-1">Custo do Produto (Fornecedor + Frete)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 font-medium">R$</span>
+                            <input type="number" id="custoProduto" value="71.90" step="0.01" class="block w-full rounded-xl border-0 py-3 pl-10 pr-4 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50 transition-shadow">
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <label class="block text-sm font-semibold text-slate-700 mb-2">Plataforma de Escala</label>
+                        <div class="flex gap-3">
+                            <label class="flex-1 cursor-pointer group">
+                                <input type="radio" name="plataforma" value="meta" class="peer sr-only" checked>
+                                <div class="flex flex-col items-center justify-center gap-2 py-3 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-blue-600 peer-checked:bg-blue-50 peer-checked:text-blue-700 font-semibold text-sm transition-all text-slate-500 group-hover:bg-slate-50">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.469h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.469h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+                                    <span>Meta Ads</span>
+                                </div>
+                            </label>
+                            <label class="flex-1 cursor-pointer group">
+                                <input type="radio" name="plataforma" value="google" class="peer sr-only">
+                                <div class="flex flex-col items-center justify-center gap-2 py-3 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-red-500 peer-checked:bg-red-50 peer-checked:text-red-700 font-semibold text-sm transition-all text-slate-500 group-hover:bg-slate-50">
+                                    <svg class="w-6 h-6" viewBox="0 0 24 24"><path fill="currentColor" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                                    <span>Google Ads</span>
+                                </div>
+                            </label>
+                            <label class="flex-1 cursor-pointer group">
+                                <input type="radio" name="plataforma" value="tiktok" class="peer sr-only">
+                                <div class="flex flex-col items-center justify-center gap-2 py-3 px-2 rounded-xl border-2 border-slate-200 peer-checked:border-zinc-800 peer-checked:bg-zinc-100 peer-checked:text-zinc-900 font-semibold text-sm transition-all text-slate-500 group-hover:bg-slate-50">
+                                    <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 448 512"><path d="M448,209.91a210.06,210.06,0,0,1-122.77-39.25V349.38A162.55,162.55,0,1,1,185,188.31V278.2a74.62,74.62,0,1,0,52.23,71.18V0l88,0a121.18,121.18,0,0,0,1.86,22.17h0A122.18,122.18,0,0,0,381,102.39a121.43,121.43,0,0,0,67,20.14Z"/></svg>
+                                    <span>TikTok Ads</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" title="Custo Por Clique médio nos anúncios">Custo do Clique (CPC)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 font-medium">R$</span>
+                                <input type="number" id="cpcEstimado" value="0.75" step="0.05" class="block w-full rounded-xl border-0 py-3 pl-10 pr-4 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50 transition-shadow">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" title="Taxa média de conversão da sua loja (Padrão de mercado: 1.5%)">Tx. de Conversão</label>
+                            <div class="relative">
+                                <input type="number" id="taxaConversao" value="1.5" step="0.1" class="block w-full rounded-xl border-0 py-3 pl-4 pr-10 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50 transition-shadow">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 font-medium">%</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-4 rounded-xl border border-blue-200 shadow-inner flex flex-col gap-2 mt-2">
+                        <div class="flex justify-between items-center text-blue-900">
+                            <span class="font-bold text-sm flex items-center gap-2">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg> 
+                                Custo de Aquisição (CPA) Estimado:
+                            </span>
+                            <span id="cpaCalculado" class="text-2xl font-extrabold text-blue-700">R$ 0,00</span>
+                        </div>
+                        <p class="text-[11px] text-blue-600 font-medium leading-tight">
+                            ↑ Este é o valor matemático aproximado que você paga por cada venda (Cálculo: CPC ÷ Conversão). Melhore sua conversão para diminuir este custo!
+                        </p>
+                    </div>
+
+                    <!-- NOVO MÓDULO: ORDER BUMP (O Segredo da Escala) -->
+                    <div class="mt-4 pt-4 border-t border-slate-200">
+                        <label class="block text-sm font-bold text-emerald-600 mb-2 flex items-center gap-1" title="Aumente seu lucro sem gastar R$1 a mais em anúncios.">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6"></path></svg>
+                            Aumento de Ticket (Order Bump)
+                        </label>
+                        <p class="text-[11px] text-slate-500 mb-3 leading-tight">Venda extra no checkout (ex: Frete Expresso, Garantia). Isso <strong>dilui seu custo de anúncios</strong> e explode seu lucro!</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1">Preço do Item Extra</label>
+                                <div class="relative">
+                                    <span class="absolute inset-y-0 left-0 flex items-center pl-2 text-slate-400 font-medium text-xs">R$</span>
+                                    <input type="number" id="precoBump" value="29.90" step="0.10" class="block w-full rounded-lg border-0 py-2 pl-7 pr-2 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-emerald-500 sm:text-xs font-semibold bg-emerald-50 transition-shadow">
+                                </div>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-700 mb-1" title="Porcentagem de clientes que aceitam comprar a oferta extra.">Taxa de Aceitação</label>
+                                <div class="relative">
+                                    <input type="number" id="adesaoBump" value="15" step="1" class="block w-full rounded-lg border-0 py-2 pl-2 pr-6 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-emerald-500 sm:text-xs font-semibold bg-emerald-50 transition-shadow">
+                                    <span class="absolute inset-y-0 right-0 flex items-center pr-2 text-slate-400 font-medium text-xs">%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Painel 2: Taxas da Operação -->
+            <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                <h2 class="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2 border-b pb-3">
+                    💳 Custos da Operação
+                </h2>
+                
+                <div class="space-y-4">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" title="Mensalidade ou taxa por transação do seu E-commerce">Plataforma E-commerce</label>
+                            <div class="relative">
+                                <input type="number" id="taxaShopify" value="2.0" step="0.1" class="block w-full rounded-xl border-0 py-3 pl-3 pr-8 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 font-medium">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" title="Sistema de Check-out e recuperação de vendas">App de Checkout</label>
+                            <div class="relative">
+                                <input type="number" id="taxaCheckout" value="2.5" step="0.1" class="block w-full rounded-xl border-0 py-3 pl-3 pr-8 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 font-medium">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" title="Processamento de pagamento (Cartão/Pix)">Gateway (Cartão/Pix)</label>
+                            <div class="relative">
+                                <input type="number" id="taxaGateway" value="6.49" step="0.01" class="block w-full rounded-xl border-0 py-3 pl-3 pr-8 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 font-medium">%</span>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" title="Se vende no CPF deixe 0. Se CNPJ, coloque a % do Simples">Imposto / NF</label>
+                            <div class="relative">
+                                <input type="number" id="imposto" value="0" step="1" class="block w-full rounded-xl border-0 py-3 pl-3 pr-8 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-slate-400 font-medium">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NOVA LINHA PRO: Fixo + Perdas -->
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-semibold text-slate-700 mb-1" title="Custo fixo cobrado por transação aprovada (Boleto/Cartão/Pix)">Custo Fixo (Aprovação)</label>
+                            <div class="relative">
+                                <span class="absolute inset-y-0 left-0 flex items-center pl-3 text-slate-400 font-medium">R$</span>
+                                <input type="number" id="custoFixo" value="3.00" step="0.10" class="block w-full rounded-xl border-0 py-3 pl-10 pr-4 text-slate-900 ring-1 ring-inset ring-slate-300 focus:ring-2 focus:ring-inset focus:ring-primary-600 sm:text-sm font-semibold bg-slate-50">
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-sm font-semibold text-rose-700 mb-1" title="Estimativa de perdas com clientes pedindo devolução ou cartões fraudados. Fundamental para lucro real.">Provisão de Perdas</label>
+                            <div class="relative">
+                                <input type="number" id="taxaReembolso" value="2.0" step="0.5" class="block w-full rounded-xl border-0 py-3 pl-3 pr-8 text-rose-900 ring-1 ring-inset ring-rose-300 focus:ring-2 focus:ring-inset focus:ring-rose-500 sm:text-sm font-semibold bg-rose-50">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-rose-500 font-medium">%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1">
+                        <div>
+                            <label class="block text-sm font-semibold text-amber-700 mb-1" title="Dinheiro que o Gateway bloqueia como garantia por X dias (Fluxo de Caixa)">Reserva de Garantia (Retenção)</label>
+                            <div class="relative">
+                                <input type="number" id="taxaReserva" value="10.0" step="0.1" class="block w-full rounded-xl border-0 py-3 pl-3 pr-8 text-amber-900 ring-1 ring-inset ring-amber-300 focus:ring-2 focus:ring-inset focus:ring-amber-500 sm:text-sm font-semibold bg-amber-50">
+                                <span class="absolute inset-y-0 right-0 flex items-center pr-3 text-amber-500 font-medium">%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Painel de Diagnóstico da IA -->
+        <div class="bg-indigo-50 border-2 border-indigo-200 rounded-2xl p-5 mb-8 shadow-sm">
+            <div class="flex items-start gap-4">
+                <div class="bg-indigo-100 p-3 rounded-full flex-shrink-0 text-indigo-600">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"></path></svg>
+                </div>
+                <div>
+                    <h3 class="font-bold text-indigo-900 text-lg mb-1">Inteligência Estratégica</h3>
+                    <p id="dicaConversao" class="text-sm text-indigo-800 leading-relaxed"></p>
+                    <p id="dicaPlataforma" class="text-sm text-indigo-800 leading-relaxed mt-2"></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botão de Calcular -->
+        <button onclick="calcularTudo()" class="w-full mb-10 bg-slate-900 hover:bg-slate-800 text-white font-bold py-4 rounded-xl shadow-lg transition-transform transform hover:scale-[1.01] flex justify-center items-center gap-2 text-lg">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+            Calcular e Gerar Estratégia
+        </button>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6" id="cenariosContainer">
+            
+            <!-- Card 1: Agressivo -->
+            <div id="card-1" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col relative transition-all duration-200 hover:shadow-md">
+                <div class="text-center pb-4 border-b border-slate-100 mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">Cenário Agressivo</h3>
+                    <span class="inline-block px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full mt-2">Markup: 2.0x</span>
+                    <div class="mt-4 text-4xl font-extrabold text-slate-900 transition-colors" id="preco1">R$ 0,00</div>
+                    <div class="mt-4 flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-500 whitespace-nowrap">Ajuste Fino:</span>
+                        <input type="range" id="range1" min="-30" max="30" value="0" step="1">
+                    </div>
+                </div>
+                <div class="flex-grow flex flex-col gap-2 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                        <span title="Todas as taxas + Custo Fixo + Provisão de Perdas">Total Taxas/Perdas:</span>
+                        <span id="custosVar1" class="font-medium text-rose-600">R$ 0,00</span>
+                    </div>
+                    
+                    <!-- NOVA MÉTRICA PRO: CPA MÁXIMO -->
+                    <div class="flex justify-between bg-rose-50 p-2 rounded mt-2 border border-rose-100">
+                        <span class="text-rose-800 font-semibold text-xs" title="Teto de Gasto: Se o CPA no Meta/Google passar desse valor, VOCÊ TEM PREJUÍZO na venda.">⚠️ CPA Máximo (Teto):</span>
+                        <span id="cpaMax1" class="font-bold text-rose-700">R$ 0,00</span>
+                    </div>
+
+                    <div class="flex justify-between bg-slate-50 p-2 rounded border border-slate-100 mt-2">
+                        <span class="text-slate-700 font-semibold text-xs" title="Mínimo de retorno em anúncios p/ empatar">ROAS Break-even:</span>
+                        <span id="roasBreak1" class="font-bold text-slate-700">0.00x</span>
+                    </div>
+                    <div class="flex justify-between bg-blue-50 p-2 rounded border border-blue-100 mt-2">
+                        <span class="text-primary-700 font-semibold text-xs" title="ROAS Desejado na plataforma de Ads">🎯 ROAS Alvo:</span>
+                        <span id="roasAlvo1" class="font-bold text-primary-700">0.00x</span>
+                    </div>
+                    <div class="flex justify-between bg-amber-50 p-2 rounded border border-amber-100 mt-2">
+                        <span class="text-amber-700 font-semibold text-xs" title="Dinheiro retido pelo gateway (Cuidado com fluxo de caixa)">🔒 Valor Retido:</span>
+                        <span id="retido1" class="font-bold text-amber-700">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <div>
+                        <span class="block text-xs font-medium text-slate-500">Lucro Líquido Real</span>
+                        <span id="margem1" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 mt-1 inline-block">0%</span>
+                        <span id="roi1" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 mt-1 inline-block ml-1" title="Retorno sobre o Dinheiro Investido">0% ROI</span>
+                    </div>
+                    <span id="lucro1" class="text-xl font-extrabold text-emerald-500 transition-colors">R$ 0,00</span>
+                </div>
+                <button onclick="copiarDados(1)" class="mt-4 w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-xl border border-slate-200 transition-colors">Copiar Métricas</button>
+            </div>
+
+            <!-- Card 2: Seguro / Recomendado -->
+            <div id="card-2" class="bg-white rounded-2xl shadow-md border-2 border-primary-500 p-6 flex flex-col relative transform lg:-translate-y-2 transition-all duration-200 hover:shadow-xl">
+                <div class="absolute -top-3 left-1/2 -translate-x-1/2 bg-primary-500 text-white text-xs font-bold px-4 py-1 rounded-full shadow-sm">★ Ideal para Escalar</div>
+                <div class="text-center pb-4 border-b border-slate-100 mb-4 mt-2">
+                    <h3 class="text-lg font-bold text-primary-700">Cenário Seguro</h3>
+                    <span class="inline-block px-3 py-1 bg-primary-50 text-primary-600 text-xs font-bold rounded-full mt-2">Markup: 2.5x</span>
+                    <div class="mt-4 text-4xl font-extrabold text-slate-900 transition-colors" id="preco2">R$ 0,00</div>
+                    <div class="mt-4 flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-500 whitespace-nowrap">Ajuste Fino:</span>
+                        <input type="range" id="range2" min="-30" max="30" value="-0.10" step="1">
+                    </div>
+                </div>
+                <div class="flex-grow flex flex-col gap-2 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Total Taxas/Perdas:</span>
+                        <span id="custosVar2" class="font-medium text-rose-600">R$ 0,00</span>
+                    </div>
+                    
+                    <!-- NOVA MÉTRICA PRO: CPA MÁXIMO -->
+                    <div class="flex justify-between bg-rose-50 p-2 rounded mt-2 border border-rose-100">
+                        <span class="text-rose-800 font-semibold text-xs">⚠️ CPA Máximo (Teto):</span>
+                        <span id="cpaMax2" class="font-bold text-rose-700">R$ 0,00</span>
+                    </div>
+
+                    <div class="flex justify-between bg-slate-50 p-2 rounded border border-slate-100 mt-2">
+                        <span class="text-slate-700 font-semibold text-xs">ROAS Break-even:</span>
+                        <span id="roasBreak2" class="font-bold text-slate-700">0.00x</span>
+                    </div>
+                    <div class="flex justify-between bg-blue-50 p-2 rounded border border-blue-100 mt-2">
+                        <span class="text-primary-700 font-semibold text-xs">🎯 ROAS Alvo:</span>
+                        <span id="roasAlvo2" class="font-bold text-primary-700">0.00x</span>
+                    </div>
+                    <div class="flex justify-between bg-amber-50 p-2 rounded border border-amber-100 mt-2">
+                        <span class="text-amber-700 font-semibold text-xs">🔒 Valor Retido:</span>
+                        <span id="retido2" class="font-bold text-amber-700">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <div>
+                        <span class="block text-xs font-medium text-slate-500">Lucro Líquido Real</span>
+                        <span id="margem2" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 mt-1 inline-block">0%</span>
+                        <span id="roi2" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 mt-1 inline-block ml-1">0% ROI</span>
+                    </div>
+                    <span id="lucro2" class="text-xl font-extrabold text-emerald-500 transition-colors">R$ 0,00</span>
+                </div>
+                <button onclick="copiarDados(2)" class="mt-4 w-full py-2.5 bg-primary-600 hover:bg-primary-700 text-white text-sm font-semibold rounded-xl shadow-sm transition-colors">Copiar Métricas</button>
+            </div>
+
+            <!-- Card 3: Premium -->
+            <div id="card-3" class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 flex flex-col relative transition-all duration-200 hover:shadow-md">
+                <div class="text-center pb-4 border-b border-slate-100 mb-4">
+                    <h3 class="text-lg font-bold text-slate-800">Cenário Premium</h3>
+                    <span class="inline-block px-3 py-1 bg-slate-100 text-slate-600 text-xs font-bold rounded-full mt-2">Markup: 3.0x</span>
+                    <div class="mt-4 text-4xl font-extrabold text-slate-900 transition-colors" id="preco3">R$ 0,00</div>
+                    <div class="mt-4 flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-500 whitespace-nowrap">Ajuste Fino:</span>
+                        <input type="range" id="range3" min="-30" max="30" value="-0.10" step="1">
+                    </div>
+                </div>
+                <div class="flex-grow flex flex-col gap-2 text-sm">
+                    <div class="flex justify-between text-slate-600">
+                        <span>Total Taxas/Perdas:</span>
+                        <span id="custosVar3" class="font-medium text-rose-600">R$ 0,00</span>
+                    </div>
+                    
+                    <!-- NOVA MÉTRICA PRO: CPA MÁXIMO -->
+                    <div class="flex justify-between bg-rose-50 p-2 rounded mt-2 border border-rose-100">
+                        <span class="text-rose-800 font-semibold text-xs">⚠️ CPA Máximo (Teto):</span>
+                        <span id="cpaMax3" class="font-bold text-rose-700">R$ 0,00</span>
+                    </div>
+
+                    <div class="flex justify-between bg-slate-50 p-2 rounded border border-slate-100 mt-2">
+                        <span class="text-slate-700 font-semibold text-xs">ROAS Break-even:</span>
+                        <span id="roasBreak3" class="font-bold text-slate-700">0.00x</span>
+                    </div>
+                    <div class="flex justify-between bg-blue-50 p-2 rounded border border-blue-100 mt-2">
+                        <span class="text-primary-700 font-semibold text-xs">🎯 ROAS Alvo:</span>
+                        <span id="roasAlvo3" class="font-bold text-primary-700">0.00x</span>
+                    </div>
+                    <div class="flex justify-between bg-amber-50 p-2 rounded border border-amber-100 mt-2">
+                        <span class="text-amber-700 font-semibold text-xs">🔒 Valor Retido:</span>
+                        <span id="retido3" class="font-bold text-amber-700">R$ 0,00</span>
+                    </div>
+                </div>
+                <div class="mt-4 pt-4 border-t border-slate-100 flex justify-between items-center">
+                    <div>
+                        <span class="block text-xs font-medium text-slate-500">Lucro Líquido Real</span>
+                        <span id="margem3" class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-100 mt-1 inline-block">0%</span>
+                        <span id="roi3" class="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 mt-1 inline-block ml-1">0% ROI</span>
+                    </div>
+                    <span id="lucro3" class="text-xl font-extrabold text-emerald-500 transition-colors">R$ 0,00</span>
+                </div>
+                <button onclick="copiarDados(3)" class="mt-4 w-full py-2.5 bg-slate-50 hover:bg-slate-100 text-slate-700 text-sm font-semibold rounded-xl border border-slate-200 transition-colors">Copiar Métricas</button>
+            </div>
+        </div>
+
+        <!-- NOVO MÓDULO: Engenharia Reversa (Meta Financeira) -->
+        <div class="mt-8 bg-slate-900 rounded-2xl shadow-xl p-6 md:p-8 text-white border border-slate-800 relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-primary-600 opacity-20 blur-2xl"></div>
+            <div class="relative z-10">
+                <h2 class="text-xl font-bold mb-2 flex items-center gap-2">
+                    <svg class="w-6 h-6 text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    Simulador de Meta Mensal (Engenharia Reversa)
+                </h2>
+                <p class="text-slate-400 text-sm mb-6">Defina quanto você quer colocar no bolso (Lucro Líquido) este mês e a IA calculará exatamente o seu ritmo de vendas baseando-se no <strong>Cenário Seguro</strong>.</p>
+                
+                <div class="flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-full md:w-1/4">
+                        <label class="block text-sm font-semibold text-slate-300 mb-2">Sua Meta de Lucro (R$)</label>
+                        <div class="relative">
+                            <span class="absolute inset-y-0 left-0 flex items-center pl-4 text-slate-500 font-bold text-lg">R$</span>
+                            <input type="number" id="metaLucro" value="1000" step="500" class="block w-full rounded-xl border-0 py-4 pl-12 pr-2 text-slate-900 font-black text-xl ring-2 ring-inset ring-slate-700 focus:ring-4 focus:ring-inset focus:ring-emerald-500 bg-slate-100 transition-all shadow-inner">
+                        </div>
+                    </div>
+                    
+                    <div class="w-full md:w-3/4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                        <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 text-center flex flex-col justify-center">
+                            <span class="block text-xs font-medium text-slate-400 mb-1">Vendas (Mês)</span>
+                            <span id="metaVendasMes" class="block text-2xl md:text-3xl font-bold text-white">0</span>
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 text-center ring-1 ring-primary-500/50 relative flex flex-col justify-center">
+                            <div class="absolute top-0 inset-x-0 h-1 bg-gradient-to-r from-transparent via-primary-500 to-transparent"></div>
+                            <span class="block text-xs font-medium text-slate-400 mb-1">Ritmo Diário</span>
+                            <span id="metaVendasDia" class="block text-2xl md:text-3xl font-bold text-white">0</span>
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 text-center flex flex-col justify-center">
+                            <span class="block text-xs font-medium text-slate-400 mb-1" title="Todo dinheiro que vai entrar na sua plataforma">Faturamento Bruto</span>
+                            <span id="metaFaturamento" class="block text-lg md:text-xl font-bold text-emerald-400 mt-1">R$ 0,00</span>
+                        </div>
+                        <div class="bg-slate-800 p-3 rounded-xl border border-slate-700 text-center relative overflow-hidden flex flex-col justify-center">
+                            <span class="block text-xs font-medium text-slate-400 mb-1" title="Saldo que você precisará gastar no Google/Meta no mês para gerar esse faturamento">Caixa p/ Ads (Mês)</span>
+                            <span id="metaVerbaAds" class="block text-lg md:text-xl font-bold text-blue-400 mt-1">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOVO MÓDULO: UTI DE CAMPANHAS -->
+        <div class="mt-8 bg-white rounded-2xl shadow-sm border border-slate-200 p-6 md:p-8">
+            <h2 class="text-xl font-bold text-slate-800 mb-2 flex items-center gap-2">
+                <svg class="w-6 h-6 text-rose-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z"></path></svg>
+                🩺 UTI de Campanhas (Diagnóstico de Tráfego)
+            </h2>
+            <p class="text-slate-500 text-sm mb-6">A campanha gastou e não vendeu? Olhe suas métricas no gerenciador e compare com a tabela abaixo para saber exatamente o que consertar.</p>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Problema 1: Criativo -->
+                <div class="bg-rose-50 border border-rose-100 rounded-xl p-5 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="bg-rose-500 text-white text-xs font-bold px-2 py-1 rounded">SINTOMA 1</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm mb-1">CTR baixo (< 1.5%) e CPC muito caro.</h3>
+                    <p class="text-xs text-slate-600 mb-3">As pessoas rolam o feed, veem seu anúncio, mas <strong>ninguém clica</strong>.</p>
+                    <div class="bg-white rounded-lg p-3 border border-rose-100">
+                        <span class="block text-[10px] font-bold text-rose-600 uppercase mb-1">Como Consertar:</span>
+                        <p class="text-xs font-medium text-slate-700">O problema é 100% o seu <strong>Anúncio (Criativo)</strong>. A imagem/vídeo está chata ou não chama atenção nos primeiros 3 segundos. Pause e teste novos vídeos/imagens urgentes.</p>
+                    </div>
+                </div>
+
+                <!-- Problema 2: Página de Vendas -->
+                <div class="bg-amber-50 border border-amber-100 rounded-xl p-5 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="bg-amber-500 text-white text-xs font-bold px-2 py-1 rounded">SINTOMA 2</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm mb-1">CTR alto (> 2%), muitos cliques, 0 Vendas.</h3>
+                    <p class="text-xs text-slate-600 mb-3">O anúncio é genial, entra muita gente na loja, mas <strong>ninguém compra</strong>.</p>
+                    <div class="bg-white rounded-lg p-3 border border-amber-100">
+                        <span class="block text-[10px] font-bold text-amber-600 uppercase mb-1">Como Consertar:</span>
+                        <p class="text-xs font-medium text-slate-700">O problema é a <strong>Loja/Página de Vendas</strong>. Preço pode estar muito fora da realidade, a página demora a carregar, ou faltam avaliações (reviews) que passem confiança.</p>
+                    </div>
+                </div>
+
+                <!-- Problema 3: Checkout -->
+                <div class="bg-blue-50 border border-blue-100 rounded-xl p-5 hover:shadow-md transition-shadow">
+                    <div class="flex items-center gap-2 mb-3">
+                        <span class="bg-blue-500 text-white text-xs font-bold px-2 py-1 rounded">SINTOMA 3</span>
+                    </div>
+                    <h3 class="font-bold text-slate-800 text-sm mb-1">Muitos carrinhos (Initiate Checkout), 0 Vendas.</h3>
+                    <p class="text-xs text-slate-600 mb-3">As pessoas chegam na hora de pagar, mas <strong>desistem no final</strong>.</p>
+                    <div class="bg-white rounded-lg p-3 border border-blue-100">
+                        <span class="block text-[10px] font-bold text-blue-600 uppercase mb-1">Como Consertar:</span>
+                        <p class="text-xs font-medium text-slate-700">O problema é o <strong>Frete ou a Confiança no Pagamento</strong>. Ofereça Frete Grátis embutido no preço (Cenário Seguro) ou verifique se o seu checkout não está bugado no celular.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOVO MÓDULO: PROTOCOLO DOS MILIONÁRIOS (STOP LOSS) -->
+        <div class="mt-8 bg-gradient-to-br from-slate-900 to-black rounded-2xl shadow-xl p-6 md:p-8 text-white border border-yellow-500/30 relative overflow-hidden">
+            <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 rounded-full bg-yellow-500 opacity-10 blur-2xl"></div>
+            <div class="relative z-10">
+                <h2 class="text-xl font-bold mb-2 flex items-center gap-2 text-yellow-400">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z"></path></svg>
+                    O Segredo dos Milionários: Protocolo de Stop-Loss
+                </h2>
+                <p class="text-slate-300 text-sm mb-6">Amadores deixam os anúncios rodando com "esperança" de vender. Profissionais usam matemática fria. Aqui estão os <strong>valores exatos de corte</strong> baseados no seu CPA Máximo. Nunca mais queime dinheiro à toa.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Regra 1: Criativo -->
+                    <div class="bg-slate-800/80 rounded-xl p-5 border border-slate-700 hover:border-yellow-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-slate-100 text-sm">Pausar Vídeo/Imagem</h3>
+                            <span class="bg-red-500/20 text-red-400 text-[10px] font-bold px-2 py-1 rounded">REGRA 1</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">Se o seu anúncio gastar o valor abaixo e não gerar <strong>Nenhum Adicionar ao Carrinho</strong> (Checkout), pause imediatamente. O vídeo está ruim.</p>
+                        <div class="bg-slate-900 rounded-lg p-3 border border-slate-700 flex justify-between items-center">
+                            <span class="text-xs font-medium text-slate-300">Gasto Máximo por Criativo:</span>
+                            <span id="stopLossCriativo" class="font-bold text-yellow-400 text-lg">R$ 0,00</span>
+                        </div>
+                    </div>
+
+                    <!-- Regra 2: Conjunto -->
+                    <div class="bg-slate-800/80 rounded-xl p-5 border border-slate-700 hover:border-rose-500/50 transition-colors">
+                        <div class="flex items-center justify-between mb-2">
+                            <h3 class="font-bold text-slate-100 text-sm">Pausar Público (Conjunto)</h3>
+                            <span class="bg-red-500/20 text-red-400 text-[10px] font-bold px-2 py-1 rounded">REGRA 2</span>
+                        </div>
+                        <p class="text-xs text-slate-400 mb-3">Se o conjunto gastar o valor abaixo e não sair <strong>Nenhuma Venda</strong>, pause. Você está testando no público errado ou o dia de vendas está ruim.</p>
+                        <div class="bg-slate-900 rounded-lg p-3 border border-slate-700 flex justify-between items-center">
+                            <span class="text-xs font-medium text-slate-300">Gasto Máximo por Conjunto:</span>
+                            <span id="stopLossConjunto" class="font-bold text-rose-400 text-lg">R$ 0,00</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-4 bg-emerald-900/30 border border-emerald-500/30 rounded-xl p-4">
+                    <h3 class="font-bold text-emerald-400 text-sm mb-1 flex items-center gap-2">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                        Quando Escalar (Aumentar Orçamento)
+                    </h3>
+                    <p class="text-xs text-emerald-100/70">Se a campanha fizer de 2 a 3 vendas com o custo MENOR que o seu <strong>CPA Máximo (Teto)</strong>, duplique o orçamento ou crie uma cópia da campanha (CBO) com o dobro da verba. <strong>Jamais edite o anúncio original se ele estiver vendendo bem!</strong></p>
+                </div>
+            </div>
+        </div>
+
+        <!-- NOVO MÓDULO: ORÇAMENTO DE GUERRA (TESTE DE PRODUTO) -->
+        <div class="mt-8 bg-gradient-to-r from-slate-800 to-slate-900 rounded-2xl shadow-xl p-6 md:p-8 border border-slate-700">
+            <div class="flex flex-col md:flex-row gap-6 items-center">
+                <div class="w-full md:w-1/3">
+                    <h2 class="text-xl font-bold text-white mb-2 flex items-center gap-2">
+                        <svg class="w-6 h-6 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"></path></svg>
+                        Orçamento de Guerra
+                    </h2>
+                    <p class="text-slate-400 text-sm">Iniciantes pausam campanhas cedo demais por falta de caixa. Este é o valor exato que você precisa ter no cartão para testar <strong>este produto</strong> de forma profissional (validar em 3 dias sem emoção).</p>
+                </div>
+                <div class="w-full md:w-2/3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="bg-slate-900 rounded-xl p-4 border border-slate-700 hover:border-indigo-500/50 transition-colors">
+                        <span class="block text-xs font-semibold text-slate-400 mb-1 uppercase tracking-wider">Orçamento Diário (Campanha)</span>
+                        <span id="orcamentoDiarioAds" class="text-2xl font-black text-indigo-400">R$ 0,00</span>
+                        <p class="text-[10px] text-slate-500 mt-2">Sugerido: 1 Campanha com 3 Conjuntos (públicos) dividindo este valor por dia.</p>
+                    </div>
+                    <div class="bg-indigo-900/40 rounded-xl p-4 border border-indigo-500/30 relative overflow-hidden">
+                        <div class="absolute -right-4 -bottom-4 opacity-10">
+                            <svg class="w-24 h-24 text-indigo-300" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.31-8.86c-1.77-.45-2.34-.94-2.34-1.67 0-.84.79-1.43 2.1-1.43 1.38 0 1.9.66 1.94 1.64h1.71c-.05-1.34-.87-2.57-2.49-2.97V5H10.9v1.69c-1.51.32-2.72 1.3-2.72 2.81 0 1.79 1.49 2.69 3.66 3.21 1.95.46 2.34 1.15 2.34 1.87 0 .53-.39 1.64-2.25 1.64-1.74 0-2.1-.96-2.17-1.92H8c.07 1.81 1.25 2.92 2.9 3.3V19h2.5v-1.66c1.61-.31 2.87-1.44 2.87-3.08 0-2.09-1.86-2.75-3.96-3.12z"/></svg>
+                        </div>
+                        <span class="block text-xs font-semibold text-indigo-300 mb-1 uppercase tracking-wider relative z-10">Caixa Total p/ Teste (3 Dias)</span>
+                        <span id="caixaTotalTeste" class="text-2xl font-black text-white relative z-10">R$ 0,00</span>
+                        <p class="text-[10px] text-indigo-200/70 mt-2 relative z-10">Tenha este valor livre. Se a campanha gastar tudo isso e der prejuízo, o produto não vende. Troque de produto!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <!-- Notificação Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 bg-slate-900 text-white px-6 py-4 rounded-xl shadow-2xl flex items-center gap-3 hidden z-50">
+        <div class="w-8 h-8 bg-emerald-500 rounded-full flex items-center justify-center">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+        </div>
+        <div>
+            <h4 class="font-bold text-sm">Copiado com Sucesso!</h4>
+            <p class="text-slate-300 text-xs">Cole na sua gestão de campanhas.</p>
+        </div>
+    </div>
+
+    <script>
+        const fmtMoeda = (valor) => valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        const calcularTudo = () => {
+            // 1. Coleta de Custo do Produto e Tráfego
+            const custoProd = parseFloat(document.getElementById('custoProduto').value) || 0;
+            const cpc = parseFloat(document.getElementById('cpcEstimado').value) || 0;
+            const txConv = parseFloat(document.getElementById('taxaConversao').value) || 0;
+            
+            // Calcula o CPA (Custo de Aquisição)
+            let cpa = 0;
+            if (txConv > 0) {
+                cpa = cpc / (txConv / 100);
+            }
+            document.getElementById('cpaCalculado').textContent = fmtMoeda(cpa);
+
+            // 2. Coleta de Taxas da Operação
+            const taxaShop = parseFloat(document.getElementById('taxaShopify').value) || 0;
+            const taxaCheck = parseFloat(document.getElementById('taxaCheckout').value) || 0;
+            const taxaGate = parseFloat(document.getElementById('taxaGateway').value) || 0;
+            const taxaImp = parseFloat(document.getElementById('imposto').value) || 0;
+            const custoFix = parseFloat(document.getElementById('custoFixo').value) || 0;
+            const taxaReserva = parseFloat(document.getElementById('taxaReserva').value) || 0;
+            const taxaReembolso = parseFloat(document.getElementById('taxaReembolso').value) || 0;
+
+            // NOVO: Coleta dados do Order Bump
+            const precoBump = parseFloat(document.getElementById('precoBump').value) || 0;
+            const adesaoBump = parseFloat(document.getElementById('adesaoBump').value) || 0;
+            // Ex: Se 15% compram algo de R$ 30, adicionamos R$ 4.50 em média no valor global de cada pedido.
+            const receitaMediaBump = precoBump * (adesaoBump / 100);
+
+            // Soma taxas percentuais fixas
+            const totalTaxasPct = taxaShop + taxaCheck + taxaGate + taxaImp;
+
+            // Multiplicadores
+            const cenarios = [
+                { id: 1, markup: 2.0 },
+                { id: 2, markup: 2.5 },
+                { id: 3, markup: 3.0 }
+            ];
+
+            // 3. Atualiza cada cenário
+            cenarios.forEach(cenario => {
+                const id = cenario.id;
+                const ajusteSlider = parseFloat(document.getElementById(`range${id}`).value) || 0;
+                
+                // Preço Base
+                let precoSugerido = (custoProd * cenario.markup) + ajusteSlider;
+                if (precoSugerido > 0) precoSugerido = Math.floor(precoSugerido) + 0.90;
+
+                // TICKET MÉDIO TOTAL (Preço do Produto + Receita Média do Order Bump)
+                const ticketMedioTotal = precoSugerido + receitaMediaBump;
+
+                // Custos Variáveis (Calculados sobre o TICKET TOTAL, pois o gateway cobra sobre todo o dinheiro que passa)
+                const custoTaxasVariaveis = ticketMedioTotal * (totalTaxasPct / 100);
+                const custoProvisaoPerdas = ticketMedioTotal * (taxaReembolso / 100); 
+                const custosExtrasTotal = custoTaxasVariaveis + custoProvisaoPerdas + custoFix;
+                
+                // Retenção
+                const valorRetido = ticketMedioTotal * (taxaReserva / 100);
+
+                // CPA MÁXIMO (Teto de Gasto Absoluto)
+                // É o Ticket Total menos o Custo do Fornecedor e as Taxas. 
+                // O Order Bump aumenta magicamente a folga que você tem para pagar no Meta/Google.
+                const cpaMaximo = ticketMedioTotal - custoProd - custosExtrasTotal;
+
+                // Lucro Líquido Real = CPA Maximo Permitido - CPA Real Pago em Anúncios
+                const lucroLiq = cpaMaximo - cpa;
+                
+                const margemLiq = ticketMedioTotal > 0 ? (lucroLiq / ticketMedioTotal) * 100 : 0;
+
+                // ROI (Retorno sobre Investimento)
+                const investimentoTotal = custoProd + cpa + custosExtrasTotal;
+                const roi = investimentoTotal > 0 ? (lucroLiq / investimentoTotal) * 100 : 0;
+
+                // ROAS Break-even e Alvo
+                const margemBrutaParaAds = ticketMedioTotal - custoProd - custosExtrasTotal;
+                let roasBreak = 0;
+                if (margemBrutaParaAds > 0) roasBreak = ticketMedioTotal / margemBrutaParaAds;
+
+                let roasAlvo = 0;
+                if (cpa > 0) roasAlvo = ticketMedioTotal / cpa;
+
+                // Atualizando DOM
+                document.getElementById(`preco${id}`).textContent = fmtMoeda(precoSugerido);
+                document.getElementById(`custosVar${id}`).textContent = fmtMoeda(custosExtrasTotal);
+                document.getElementById(`cpaMax${id}`).textContent = fmtMoeda(cpaMaximo);
+                document.getElementById(`roasBreak${id}`).textContent = roasBreak.toFixed(2) + 'x';
+                document.getElementById(`roasAlvo${id}`).textContent = roasAlvo.toFixed(2) + 'x';
+                document.getElementById(`retido${id}`).textContent = fmtMoeda(valorRetido);
+                
+                const elLucro = document.getElementById(`lucro${id}`);
+                const elMargem = document.getElementById(`margem${id}`);
+                const elRoi = document.getElementById(`roi${id}`);
+                const elCpaMax = document.getElementById(`cpaMax${id}`);
+                
+                elLucro.textContent = fmtMoeda(lucroLiq);
+                elMargem.textContent = `${margemLiq.toFixed(1)}% Margem`;
+                elRoi.textContent = `${roi.toFixed(0)}% ROI`;
+
+                // Efeitos visuais para Prejuízo/Alerta
+                if (lucroLiq <= 0) {
+                    elLucro.className = "text-xl font-extrabold text-rose-500 transition-colors";
+                    elMargem.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 mt-1 inline-block";
+                    elRoi.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-rose-100 text-rose-700 mt-1 inline-block ml-1";
+                } else {
+                    elLucro.className = "text-xl font-extrabold text-emerald-500 transition-colors";
+                    elMargem.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-700 mt-1 inline-block";
+                    elRoi.className = "text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-100 text-indigo-700 mt-1 inline-block ml-1";
+                }
+
+                // Alerta no CPA Maximo se ele for menor que o CPA estimado
+                if (cpaMaximo <= cpa) {
+                    elCpaMax.classList.add("text-rose-700", "font-black");
+                    elCpaMax.parentElement.classList.add("bg-rose-100", "border-rose-300");
+                } else {
+                    elCpaMax.classList.remove("text-rose-700", "font-black");
+                    elCpaMax.parentElement.classList.remove("bg-rose-100", "border-rose-300");
+                }
+            });
+
+            calcularMetaMensal();
+
+            atualizarDiagnostico();
+        };
+
+        const calcularMetaMensal = () => {
+            const metaDesejada = parseFloat(document.getElementById('metaLucro').value) || 0;
+            
+            // Recálculo rápido do Cenário 2 (Seguro) para extrair o lucro exato
+            const custoProd = parseFloat(document.getElementById('custoProduto').value) || 0;
+            const cpc = parseFloat(document.getElementById('cpcEstimado').value) || 0;
+            const txConv = parseFloat(document.getElementById('taxaConversao').value) || 0;
+            let cpa = 0;
+            if (txConv > 0) cpa = cpc / (txConv / 100);
+
+            const taxaShop = parseFloat(document.getElementById('taxaShopify').value) || 0;
+            const taxaCheck = parseFloat(document.getElementById('taxaCheckout').value) || 0;
+            const taxaGate = parseFloat(document.getElementById('taxaGateway').value) || 0;
+            const taxaImp = parseFloat(document.getElementById('imposto').value) || 0;
+            const custoFix = parseFloat(document.getElementById('custoFixo').value) || 0;
+            const taxaReembolso = parseFloat(document.getElementById('taxaReembolso').value) || 0;
+            const precoBump = parseFloat(document.getElementById('precoBump').value) || 0;
+            const adesaoBump = parseFloat(document.getElementById('adesaoBump').value) || 0;
+            
+            const receitaMediaBump = precoBump * (adesaoBump / 100);
+            const totalTaxasPct = taxaShop + taxaCheck + taxaGate + taxaImp;
+            const ajusteSlider = parseFloat(document.getElementById('range2').value) || 0;
+            
+            let precoSugerido = (custoProd * 2.5) + ajusteSlider;
+            if (precoSugerido > 0) precoSugerido = Math.floor(precoSugerido) + 0.90;
+            
+            const ticketMedioTotal = precoSugerido + receitaMediaBump;
+            const custoTaxasVariaveis = ticketMedioTotal * (totalTaxasPct / 100);
+            const custoProvisaoPerdas = ticketMedioTotal * (taxaReembolso / 100); 
+            const custosExtrasTotal = custoTaxasVariaveis + custoProvisaoPerdas + custoFix;
+            
+            const lucroLiqCenario2 = ticketMedioTotal - custoProd - custosExtrasTotal - cpa;
+
+            const elMetaMes = document.getElementById('metaVendasMes');
+            const elMetaDia = document.getElementById('metaVendasDia');
+            const elMetaFaturamento = document.getElementById('metaFaturamento');
+            const elMetaVerba = document.getElementById('metaVerbaAds');
+
+            if (lucroLiqCenario2 > 0) {
+                const vendasNecessarias = Math.ceil(metaDesejada / lucroLiqCenario2);
+                const vendasDia = Math.ceil(vendasNecessarias / 30);
+                const verbaMensalAds = vendasNecessarias * cpa;
+                const faturamentoBrutoMes = vendasNecessarias * ticketMedioTotal;
+
+                elMetaMes.textContent = vendasNecessarias.toLocaleString('pt-BR');
+                elMetaDia.textContent = vendasDia.toLocaleString('pt-BR');
+                
+                elMetaFaturamento.textContent = fmtMoeda(faturamentoBrutoMes);
+                
+                elMetaVerba.textContent = fmtMoeda(verbaMensalAds);
+                elMetaVerba.className = "block text-lg md:text-xl font-bold text-blue-400 mt-1";
+            } else {
+                elMetaMes.textContent = "Erro";
+                elMetaDia.textContent = "-";
+                elMetaFaturamento.textContent = "R$ 0,00";
+                elMetaVerba.textContent = "Ajuste a Margem";
+                elMetaVerba.className = "block text-sm font-bold text-rose-400 mt-1";
+            }
+
+            // --- NOVO: PROTOCOLO DE STOP LOSS (Regra dos Milionários) ---
+            // Calcula o Teto de Gastos real baseado no ticket e custos
+            const cpaMaximoCenario2 = ticketMedioTotal - custoProd - custosExtrasTotal;
+            const elStopCriativo = document.getElementById('stopLossCriativo');
+            const elStopConjunto = document.getElementById('stopLossConjunto');
+            
+            if(elStopCriativo && elStopConjunto) {
+                if(cpaMaximoCenario2 > 0) {
+                    // A regra de ouro global: 
+                    // Vídeo ruim morre com 50% do seu limite de CPA.
+                    // Conjunto (Público) ruim morre com 1.5x (150%) do seu limite.
+                    elStopCriativo.textContent = fmtMoeda(cpaMaximoCenario2 * 0.5); 
+                    elStopConjunto.textContent = fmtMoeda(cpaMaximoCenario2 * 1.5); 
+                    
+                    // --- ORÇAMENTO DE GUERRA ---
+                    // Profissionais testam com orçamento diário que suporte o leilão.
+                    // Recomendação: Orçamento para rodar 3 conjuntos = 1.5x o CPA Maximo por dia.
+                    // Se o produto for muito barato, o mínimo absoluto é R$ 50/dia para o FaceAds não travar.
+                    const orcamentoDiario = Math.max(cpaMaximoCenario2 * 1.5, 50); 
+                    const caixaTeste3Dias = orcamentoDiario * 3;
+                    
+                    const elOrcamentoDiario = document.getElementById('orcamentoDiarioAds');
+                    const elCaixaTotal = document.getElementById('caixaTotalTeste');
+                    
+                    if(elOrcamentoDiario && elCaixaTotal) {
+                        elOrcamentoDiario.textContent = fmtMoeda(orcamentoDiario);
+                        elCaixaTotal.textContent = fmtMoeda(caixaTeste3Dias);
+                    }
+
+                } else {
+                    elStopCriativo.textContent = "Margem Negativa";
+                    elStopConjunto.textContent = "Margem Negativa";
+                    
+                    const elOrcamentoDiario = document.getElementById('orcamentoDiarioAds');
+                    if(elOrcamentoDiario) {
+                        elOrcamentoDiario.textContent = "-";
+                        document.getElementById('caixaTotalTeste').textContent = "-";
+                    }
+                }
+            }
+        };
+
+        const atualizarDiagnostico = () => {
+            const txConv = parseFloat(document.getElementById('taxaConversao').value) || 0;
+            const custoFix = parseFloat(document.getElementById('custoFixo').value) || 0;
+            const custoProd = parseFloat(document.getElementById('custoProduto').value) || 0;
+            
+            let plataformaEl = document.querySelector('input[name="plataforma"]:checked');
+            const plataforma = plataformaEl ? plataformaEl.value : 'meta';
+
+            const elDicaConv = document.getElementById('dicaConversao');
+            const elDicaPlat = document.getElementById('dicaPlataforma');
+            
+            let avisoCustos = "";
+            if (custoFix > 0 && custoProd < 40 && custoFix >= 2.0) {
+                avisoCustos = `<br><br><span class="text-rose-600 font-bold">⚠️ ALERTA DE TICKET MÉDIO:</span> Sua taxa fixa de R$ ${custoFix.toFixed(2)} está comendo sua margem pois o produto é muito barato. Para voltar a lucrar, crie combos (Leve 2, Pague 1) para subir o ticket médio final e diluir essa taxa!`;
+            }
+
+            if (txConv < 1.0) {
+                elDicaConv.innerHTML = `⚠️ <span class="font-bold">Conversão Crítica (${txConv}%):</span> Você está comprando tráfego e perdendo visitantes. Antes de aumentar orçamento, melhore a velocidade da loja, adicione Gifs, reviews reais e crie uma oferta irresistível.${avisoCustos}`;
+            } else if (txConv <= 2.0) {
+                elDicaConv.innerHTML = `✅ <span class="font-bold">Conversão Saudável (${txConv}%):</span> Sua loja está dentro do padrão. O próximo passo de escala é adicionar <strong>Order Bumps</strong> (produto extra no checkout) para aumentar o Lucro Líquido sem gastar mais 1 centavo em Ads.${avisoCustos}`;
+            } else {
+                elDicaConv.innerHTML = `🔥 <span class="font-bold">Conversão de Elite (${txConv}%):</span> Funil validado! Acompanhe o <span class="text-rose-600 font-bold">CPA Máximo (Teto)</span> das tabelas abaixo. Se a sua campanha no gerenciador bater um CPA menor que esse teto, escale o orçamento sem medo.${avisoCustos}`;
+            }
+
+            if (plataforma === 'meta') {
+                elDicaPlat.innerHTML = "🔵 <strong>Estratégia Meta Ads:</strong> Foque 80% do tempo em Novos Criativos. Use o <strong>CPA Máximo</strong> (calculado abaixo) como sua Regra de Ouro: se o conjunto de anúncios gastou o valor do CPA Máximo e não vendeu, você pausa imediatamente.";
+            } else if (plataforma === 'google') {
+                elDicaPlat.innerHTML = "🔴 <strong>Estratégia Google Ads:</strong> A intenção de compra é alta. Negativar palavras-chave é rotina diária. Configure suas campanhas Performance Max e Standard Shopping usando o <strong>ROAS Alvo</strong> sugerido nas tabelas.";
+            } else {
+                elDicaPlat.innerHTML = "⚫ <strong>Estratégia TikTok Ads:</strong> Ciclo rápido de atenção. Vídeos UGC orgânicos e dinâmicos vencem o jogo. As campanhas fadigam rápido, renove criativos toda semana mantendo o <strong>CPA Máximo</strong> em vista.";
+            }
+        };
+
+        let toastTimeout;
+        const copiarDados = (id) => {
+            const card = document.getElementById(`card-${id}`);
+            const titulo = card.querySelector('h3').innerText;
+            const preco = document.getElementById(`preco${id}`).innerText;
+            const lucro = document.getElementById(`lucro${id}`).innerText;
+            const roi = document.getElementById(`roi${id}`).innerText;
+            const cpaMax = document.getElementById(`cpaMax${id}`).innerText;
+            const roasBreak = document.getElementById(`roasBreak${id}`).innerText;
+            const roasAlvo = document.getElementById(`roasAlvo${id}`).innerText;
+            
+            const texto = `🛒 ESTRATÉGIA DE PRECIFICAÇÃO
+================================
+📊 Cenário: ${titulo}
+💰 Preço de Venda: ${preco}
+💸 Lucro Líquido Estimado: ${lucro} (${roi})
+
+🎯 LIMITES PARA GESTÃO DE TRÁFEGO:
+🚨 CPA Máximo Absoluto (Teto): ${cpaMax}
+- ROAS Mínimo (Empatar): ${roasBreak}
+- ROAS Alvo (Meta de Escala): ${roasAlvo}`;
+            
+            const textArea = document.createElement("textarea");
+            textArea.value = texto;
+            document.body.appendChild(textArea);
+            textArea.select();
+            
+            try {
+                document.execCommand('copy');
+                const toast = document.getElementById('toast');
+                toast.classList.remove('hidden');
+                toast.classList.add('toast-enter');
+                clearTimeout(toastTimeout);
+                toastTimeout = setTimeout(() => {
+                    toast.classList.remove('toast-enter');
+                    toast.classList.add('hidden');
+                }, 3000);
+            } catch (err) {
+                console.error('Erro ao copiar', err);
+            }
+            document.body.removeChild(textArea);
+        };
+
+        // Event Listeners (Atualiza dinamicamente)
+        document.addEventListener('DOMContentLoaded', () => {
+            // Inputs numéricos e sliders
+            document.querySelectorAll('input').forEach(input => {
+                input.addEventListener('input', calcularTudo);
+            });
+            // Calcula ao iniciar
+            calcularTudo();
+
+            // --- ESCUDO ANTI-CÓPIA (JS) ---
+            // 1. Bloqueia botão direito
+            document.addEventListener('contextmenu', function(e) {
+                e.preventDefault();
+            });
+
+            // 2. Bloqueia atalhos do teclado usados para copiar código
+            document.addEventListener('keydown', function(e) {
+                // Permite Ctrl+C e Ctrl+V apenas se o usuário estiver digitando dentro de um input
+                const isInput = e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA';
+                
+                if (
+                    e.key === 'F12' || // Inspecionar Elemento
+                    (e.ctrlKey && e.shiftKey && (e.key === 'I' || e.key === 'i' || e.key === 'J' || e.key === 'j' || e.key === 'C' || e.key === 'c')) || // Console/Inspecionar
+                    (e.ctrlKey && (e.key === 'U' || e.key === 'u')) || // Ver código fonte
+                    (e.ctrlKey && (e.key === 'S' || e.key === 's')) || // Salvar página
+                    (e.ctrlKey && (e.key === 'C' || e.key === 'c') && !isInput) // Copiar texto da tela (bloqueado)
+                ) {
+                    e.preventDefault();
+                    return false;
+                }
+            });
+        });
+    </script>
+</body>
+</html>
